@@ -11,11 +11,10 @@
 - [[Admin commands|Admin-Commands]]
 - [[Privacy & data|Privacy-and-Data]]
 - [[Troubleshooting]]
-- [[Screenshots]]
+- [[Product tour|Screenshots]]
 
 ---
 
 - [Latest release](https://github.com/OllyMc27/DemosToDiscord/releases/latest)
 - [Example configuration](https://github.com/OllyMc27/DemosToDiscord/blob/master/examples/DemosToDiscord.json)
 - [Report a problem](https://github.com/OllyMc27/DemosToDiscord/issues)
-
