@@ -2,7 +2,7 @@
 
 ## Display language
 
-DemosToDiscord 2.3.x does **not** currently have a `Language` configuration option.
+DemosToDiscord 2.4.x does **not** currently have a `Language` configuration option.
 
 - Plugin-owned webfront labels are English.
 - Plugin-owned Discord messages and embeds are English.
@@ -164,5 +164,3 @@ timedatectl list-timezones
 Choose an IANA-style ID where available, restart IW4MAdmin, and check the active timezone shown on the evidence dashboard.
 
 Next: [[Configuration]] or [[Troubleshooting]].
-
-
