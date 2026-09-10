@@ -117,13 +117,24 @@ These settings control human-review suggestions built from IW4MAdmin's existing 
 | `ProactiveExcludedGames` | String array | `[]` | Game codes never evaluated, for example `[ "T5" ]`. |
 | `ProactiveExcludedServerIds` | Integer array | `[]` | IW4MAdmin server IDs never evaluated. |
 | `ProactiveExcludeT5Zombies` | Boolean | `true` | Keeps the non-comparable Zombies population out of proactive review. |
-| `ProactiveCaseRiskThreshold` | Integer | `50` | Minimum 0–100 score retained as a case. Recommended production default: `50`. |
-| `ProactiveDiscordRiskThreshold` | Integer | `65` | Minimum score posted to Discord when notifications are enabled. |
-| `EnableProactiveDiscordNotifications` | Boolean | `true` | Sends qualifying retained proactive cases to Discord. |
+| `ProactiveCaseRiskThreshold` | Integer | `50` | Minimum 0–100 score retained as a case and, when notifications are enabled, sent through the Discord evidence workflow. Recommended production default: `50`. |
+| `EnableProactiveDiscordNotifications` | Boolean | `true` | For every retained proactive case, uploads a supported demo to Discord when found or sends a metadata-only notification otherwise. |
 | `ProactiveRepeatHistoryWeight` | Integer | `4` | Maximum extra weight contributed by earlier proactive case history. |
 | `ProactiveEvaluationDelaySeconds` | Integer | `20` | Wait after session completion before reading final statistics. |
 | `ProactiveEvaluationDeduplicationMinutes` | Integer | `30` | Suppresses repeated evaluation of the same player/server session window. |
 | `ProactiveEvaluationQueueCapacity` | Integer | `1000` | Maximum pending background evaluations; keep comfortably above peak disconnect volume. |
+
+### ServerPulse handoff and flagged-player live review
+
+ServerPulse community signals are accepted only after an administrator resolves the accused player. They are labelled separately from statistical detections and never constitute proof by themselves.
+
+| Setting | Type | Default | Accepted values and behaviour |
+|---|---|---:|---|
+| `AcceptServerPulseCases` | Boolean | `true` | Accepts explicit administrator-resolved Player Guidance handoffs from a compatible ServerPulse plugin. |
+| `FlagPlayerOnInconclusiveReview` | Boolean | `true` | Uses IW4MAdmin's native Flag event when an administrator closes a case as **Inconclusive**. Statistical detection alone cannot call this action. |
+| `NotifyDiscordWhenFlaggedPlayerJoins` | Boolean | `true` | Sends a live-review alert when any IW4MAdmin `Flagged` player joins a monitored server. |
+| `FlaggedPlayerJoinAlertCooldownMinutes` | Integer | `15` | Per-player Discord alert cooldown; clamped to 1–1,440 minutes. |
+| `FlaggedPlayerRoleId` | String | Empty | Numeric Discord role ID mentioned by flagged-player join alerts. Empty disables the mention. |
 
 ### Discord delivery
 
@@ -150,6 +161,8 @@ These settings control human-review suggestions built from IW4MAdmin's existing 
 | `SendMetadataOnlyCasesToDiscord` | Nullable Boolean | Overrides metadata-only Discord delivery. |
 | `ReportRoleId` | String | Overrides the report role ID. |
 | `AntiCheatRoleId` | String | Overrides the anti-cheat role ID. |
+| `AcceptServerPulseCases` | Nullable Boolean | Enables/disables manual ServerPulse case handoff for this server. |
+| `FlaggedPlayerRoleId` | String | Overrides the flagged-player live-review role ID. |
 
 Server override selection: exact endpoint → legacy server ID → `"*"` fallback → global settings.
 
@@ -194,12 +207,16 @@ Webhook selection: server override → `GameWebhooks` → default `Webhook`.
   "ProactiveExcludedServerIds": [],
   "ProactiveExcludeT5Zombies": true,
   "ProactiveCaseRiskThreshold": 50,
-  "ProactiveDiscordRiskThreshold": 65,
   "EnableProactiveDiscordNotifications": true,
   "ProactiveRepeatHistoryWeight": 4,
   "ProactiveEvaluationDelaySeconds": 20,
   "ProactiveEvaluationDeduplicationMinutes": 30,
   "ProactiveEvaluationQueueCapacity": 1000,
+  "AcceptServerPulseCases": true,
+  "FlagPlayerOnInconclusiveReview": true,
+  "NotifyDiscordWhenFlaggedPlayerJoins": true,
+  "FlaggedPlayerJoinAlertCooldownMinutes": 15,
+  "FlaggedPlayerRoleId": "",
   "SendMetadataOnlyCasesToDiscord": true,
   "ReportRoleId": "",
   "AntiCheatRoleId": "",
@@ -216,7 +233,9 @@ Webhook selection: server override → `GameWebhooks` → default `Webhook`.
       "SupportsDemos": true,
       "SendMetadataOnlyCasesToDiscord": true,
       "ReportRoleId": "",
-      "AntiCheatRoleId": ""
+      "AntiCheatRoleId": "",
+      "AcceptServerPulseCases": true,
+      "FlaggedPlayerRoleId": ""
     }
   }
 }
@@ -304,6 +323,8 @@ Server IDs are IW4MAdmin's numeric server database IDs, not endpoint ports.
 "EnableProactiveDetection": true,
 "EnableProactiveDiscordNotifications": false
 ```
+
+When notifications are enabled, every case reaching `ProactiveCaseRiskThreshold` enters the Discord evidence workflow. Supported demo evidence is searched for and attached automatically. If the game does not support demos or no matching demo is found, the case is announced with metadata only. A Moderator or higher can retry collection from the case page.
 
 ### Temporary demo diagnostics
 

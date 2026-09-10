@@ -29,9 +29,15 @@ A manual ban does not create a new case by itself. It is linked only to a recent
 
 ## Proactive statistical review
 
-Eligible real-player sessions are evaluated after disconnect or match end when proactive detection is enabled. Only assessments at or above `ProactiveCaseRiskThreshold` create or merge a case. They use the normal demo-search and review pipeline, identify the indicators that contributed, and never administer a penalty automatically. Discord delivery uses the separate `ProactiveDiscordRiskThreshold`.
+Eligible real-player sessions are evaluated after disconnect or match end when proactive detection is enabled. Only assessments at or above `ProactiveCaseRiskThreshold` create or merge a case. When proactive Discord notifications are enabled, every retained review enters the normal evidence pipeline: supported demo evidence is searched for and uploaded, while unsupported or missing demo evidence produces a metadata-only notification. A Moderator or higher can retry evidence collection manually. The indicators remain explainable and no proactive assessment ever administers a penalty automatically.
 
 See [[Proactive Detection|Proactive-Detection]] for safeguards, supported signals and exclusions.
+
+## ServerPulse community signals
+
+When ServerPulse cannot safely infer the accused player from a cheating-related message, an administrator can open the retained nearby chat and point-in-time player list, select the intended player and choose **Resolve & create review case**. DemosToDiscord stores the bounded context as a `CommunitySignal`, searches for the matching demo and sends the case through the normal review workflow.
+
+This is deliberately separate from proactive statistical risk. The accusation and the administrator's name selection are context for reviewing the demo, not evidence that cheating occurred. Repeating the same handoff is idempotent and returns the existing case.
 
 ## Case lifecycle
 
@@ -61,6 +67,8 @@ Moderators can assign a case to themselves, record notes and choose:
 - Inconclusive.
 
 The original Discord message is updated when assignment or review state changes. Existing attachments remain on the message.
+
+When `FlagPlayerOnInconclusiveReview` is enabled, choosing **Inconclusive** also creates IW4MAdmin's native Flag event and changes an ordinary player's level to `Flagged`. Privileged, already flagged and banned accounts are not changed. A later join can notify `FlaggedPlayerRoleId` so staff can perform a live review; alerts use the configured per-player cooldown.
 
 ## Clearing reports
 
